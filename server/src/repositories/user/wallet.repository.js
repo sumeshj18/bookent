@@ -2,6 +2,7 @@ import Transaction from "../../models/transaction.model.js";
 import {
   PAYMENT_METHOD,
   TRANSACTION_DIRECTION,
+  TRANSACTION_REASON,
   TRANSACTION_STATUS,
 } from "../../utility/constants/constants.js";
 import { buildWalletTransactionQuery } from "../helper/transaction.query.js";
@@ -18,7 +19,10 @@ export const walletSummary = async (userId) => {
       $match: {
         initiated_by: userId,
         status: TRANSACTION_STATUS.COMPLETED,
-        paymentMethod: PAYMENT_METHOD.WALLET,
+        $or: [
+          { paymentMethod: PAYMENT_METHOD.WALLET },
+          { reason: TRANSACTION_REASON.WALLET_REFUND },
+        ],
       },
     },
     {

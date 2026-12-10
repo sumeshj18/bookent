@@ -11,7 +11,7 @@ const connectDB = async () => {
     mongoose.connection.on(DB_EVENTS.CONNECTED, () =>
       logger.info("Database Connected")
     );
-    await mongoose.connect(ENV.MONGODB_ATLAS_URI);
+    await mongoose.connect(ENV.MONGODB_URI);
   } catch (error) {
     logger.error(error.message);
   }

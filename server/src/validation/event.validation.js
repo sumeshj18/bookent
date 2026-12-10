@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+const ticketSchema = z.object({
+  sectionId: z.string().nonempty("Section ID is required"),
+  seatPrice: z.coerce.number().min(1).max(100000),
+  perUserLimit: z.coerce.number().min(1).max(10),
+  totalTickets: z.coerce.number().min(1),
+  availableTickets: z.coerce.number().min(0),
+});
+
 export const eventSchema = z.object({
   eventTitle: z.string().nonempty("Event title is required"),
 
@@ -40,4 +48,14 @@ export const eventSchema = z.object({
   termsAndConditions: z.string().nonempty("Terms and conditions are required"),
 
   eventStatus: z.string().nonempty("Event status is required"),
+
+  stadiumName: z.string().nonempty("Stadium name is required"),
+  stadiumAddress: z.string().nonempty("Stadium address is required"),
+  ticketSetup: z
+    .array(ticketSchema)
+    .nonempty("At least one ticket tier is required"),
+  totalTickets: z.coerce.number().min(1),
+  availableTickets: z.coerce.number().min(0),
+  soldTickets: z.coerce.number().min(0).default(0),
+  organizer: z.string().nonempty("Organizer is required"),
 });

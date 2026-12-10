@@ -1,4 +1,4 @@
-import { PAYMENT_METHOD } from "../../utility/constants/constants.js";
+import { PAYMENT_METHOD, TRANSACTION_REASON } from "../../utility/constants/constants.js";
 
 export const buildWalletTransactionQuery = ({
   userId,
@@ -24,9 +24,12 @@ export const buildWalletTransactionQuery = ({
     ...(reason ? { reason } : {}),
   };
 
-  if (userId) {
+    if (userId) {
     query.initiated_by = userId;
-    query.paymentMethod = PAYMENT_METHOD.WALLET;
+    query.$or = [
+      { paymentMethod: PAYMENT_METHOD.WALLET },
+      { reason: TRANSACTION_REASON.WALLET_REFUND },
+    ];
   }
 
   if (fromDate || toDate) {
