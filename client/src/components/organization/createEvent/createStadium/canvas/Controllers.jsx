@@ -12,8 +12,7 @@ const Controllers = ({
   action,
   updateColor,
   fillColor,
-  setImageUrl,
-  setImageFile,
+  onAddImage,
 }) => {
   return (
     <div className="flex justify-center">
@@ -74,9 +73,10 @@ const Controllers = ({
             accept="image/*"
             className="hidden"
             onChange={(e) => {
-              if (e.target.files?.[0]) {
-                setImageFile(e.target.files[0]);
-                setImageUrl(URL.createObjectURL(e.target.files[0]));
+              const file = e.target.files?.[0];
+              if (file) {
+                onAddImage(file);
+                e.target.value = "";
               }
             }}
           />
@@ -98,8 +98,7 @@ Controllers.propTypes = {
   action: PropTypes.string.isRequired,
   updateColor: PropTypes.func.isRequired,
   fillColor: PropTypes.string.isRequired,
-  setImageUrl: PropTypes.func.isRequired,
-  setImageFile: PropTypes.func.isRequired,
+  onAddImage: PropTypes.func.isRequired,
 };
 
 export default Controllers;
