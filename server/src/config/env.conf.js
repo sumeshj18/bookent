@@ -29,6 +29,8 @@ const envSchema = z.object({
   // Mail
   EMAIL: z.string().pipe(z.email("Invalid email format")),
   PASSWORD: z.string().min(1, "Email App Password required"),
+  BREVO_API_KEY: z.string().min(1, "BREVO_API_KEY is required"),
+  BREVO_SENDER_EMAIL: z.string().pipe(z.email("Invalid sender email")),
 
   // Frontend
   FRONTEND_URL: z.string().pipe(z.url("Invalid FRONTEND_URL")),

@@ -15,6 +15,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.925.0",
     "@aws-sdk/s3-request-presigner": "^3.925.0",
+    "@getbrevo/brevo": "^6.2.0",
     "@google-cloud/storage": "^7.17.3",
     "@paypal/paypal-server-sdk": "^2.1.0",
     "axios": "^1.12.2",
@@ -34,7 +35,6 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.19.1",
     "node-cron": "^4.2.1",
-    "nodemailer": "^7.0.9",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "passport-jwt": "^4.0.1",

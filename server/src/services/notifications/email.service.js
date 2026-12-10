@@ -1,33 +1,32 @@
-import nodemailer from "nodemailer";
+import { BrevoClient } from "@getbrevo/brevo";
 import dotenv from "dotenv";
 import { ENV } from "../../config/env.conf.js";
 dotenv.config();
 
-const logo = ENV.LOGO_URL;
-
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
-  auth: {
-    user: ENV.EMAIL,
-    pass: ENV.PASSWORD,
-  },
+const brevo = new BrevoClient({
+  apiKey: ENV.BREVO_API_KEY,
+  timeoutInSeconds: 10,
+  maxRetries: 2,
 });
+
+const logo = ENV.LOGO_URL;
 
 // Sent OTP to Email
 export const sendEmail = async ({ to, subject, html, attachments = [] }) => {
-  const companyName = "Bookent";
-
-  const mailOptions = {
-    from: `${companyName} <${ENV.EMAIL}>`,
-    to,
+  await brevo.transactionalEmails.sendTransacEmail({
+    sender: { name: "Bookent", email: ENV.BREVO_SENDER_EMAIL },
+    to: [{ email: to }],
     subject,
-    html,
-    attachments,
-  };
-
-  await transporter.sendMail(mailOptions);
+    htmlContent: html,
+    ...(attachments.length > 0 && {
+      attachment: attachments.map((att) => ({
+        name: att.filename,
+        content: Buffer.isBuffer(att.content)
+          ? att.content.toString("base64")
+          : att.content,
+      })),
+    }),
+  });
 };
 
 // OTP Template
@@ -99,7 +98,7 @@ export const bookingConfirmationTemplate = ({
 
     <div style="text-align:center;margin-top:24px">
       <p style="font-size:14px;color:#555">Scan this QR code at the entry gate</p>
-      <img src="cid:ticketqr" width="220" />
+      <img src="cid:ticket-qr.png" width="220" />
     </div>
 
     <!-- Booking Details -->
