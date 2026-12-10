@@ -43,6 +43,7 @@ import { validateWalletCoupon } from "./helper/validateWalletCoupon.helper.js";
 import { reserveSeatOrFail } from "./helper/reserveSeat.helper.js";
 import { processWalletPayment } from "./helper/processWalletPayment.helper.js";
 import { finalizeWalletOrder } from "./helper/finalizeWalletOrder.helper.js";
+import logger from "../../../config/logger.js";
 dotenv.config();
 
 const ordersController = new OrdersController(client);
@@ -320,7 +321,9 @@ export const walletCreateOrder = async (ticketDetails, user, couponCode) => {
     });
 
     const freshUser = await findUserById(order.userId);
-    await sendEmailConfirmation(freshUser, order);
+    sendEmailConfirmation(freshUser, order).catch((err) =>
+      logger.error(`Wallet confirmation email failed: ${err.message}`)
+    );
 
     return order;
   } catch (error) {
