@@ -1,12 +1,14 @@
-import { api } from "./api/apiSetup";
+import { adminApi, api } from "./api/apiSetup";
 import axios from "axios";
 
 export const generateUploadUrl = async ({
   fileName,
   contentType,
   folderName,
+  isAdmin = false,
 }) => {
-  const res = await api.get("/s3/get-upload-signed-url", {
+  const client = isAdmin ? adminApi : api;
+  const res = await client.get("/s3/get-upload-signed-url", {
     params: {
       fileName,
       contentType,

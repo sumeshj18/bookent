@@ -49,6 +49,7 @@ export const useBanners = () => {
           fileName: `${Date.now()}-${formData.image.name}`,
           contentType: formData.image.type,
           folderName: "banners",
+          isAdmin: true,
         });
 
         await uploadImages(signedUrl, formData.image);
@@ -60,6 +61,7 @@ export const useBanners = () => {
           fileName: `${Date.now()}-${formData.mobileImage.name}`,
           contentType: formData.mobileImage.type,
           folderName: "banners",
+          isAdmin: true,
         });
 
         await uploadImages(signedUrl, formData.mobileImage);
@@ -87,6 +89,7 @@ export const useBanners = () => {
           fileName: `${Date.now()}-${formData.image.name}`,
           contentType: formData.image.type,
           folderName: "banners",
+          isAdmin: true,
         });
 
         await uploadImages(signedUrl, formData.image);
@@ -98,6 +101,7 @@ export const useBanners = () => {
           fileName: `${Date.now()}-${formData.mobileImage.name}`,
           contentType: formData.mobileImage.type,
           folderName: "banners",
+          isAdmin: true,
         });
 
         await uploadImages(signedUrl, formData.mobileImage);
