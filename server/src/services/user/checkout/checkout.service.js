@@ -27,14 +27,8 @@ import { reserveTicket } from "../../../repositories/user/event.repository.js";
 import mongoose from "mongoose";
 import { buildTicket } from "./helper/buildTicket.js";
 import { applyCouopn } from "../coupon/coupon.service.js";
-import {
-  getCoupon,
-  updateCoupon,
-} from "../../../repositories/user/coupon.repository.js";
-import {
-  getUserCouponUsage,
-  updateCouponUsage,
-} from "../../../repositories/user/couponUsage.repository.js";
+import { getCoupon } from "../../../repositories/user/coupon.repository.js";
+import { getUserCouponUsage } from "../../../repositories/user/couponUsage.repository.js";
 import { buildDbOrderPayloadForWallet } from "./helper/buildOrderPayloadForWallet.js";
 import { sendEmailConfirmation } from "./paypal/helper/ticketEmailConfirmation.js";
 import { findUserById } from "../../../repositories/user/user.repository.js";

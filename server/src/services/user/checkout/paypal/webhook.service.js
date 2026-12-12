@@ -53,7 +53,9 @@ export const finalizePaypalOrder = async ({
         return;
       }
 
-      if (Number(capture?.amount?.value) !== Number(order.total_amount?.value)) {
+      if (
+        Number(capture?.amount?.value) !== Number(order.total_amount?.value)
+      ) {
         throw new AppError(
           STATUS_CODE.BAD_REQUEST,
           ERRORS.PAYPAL_ORDER_CAPTURE_ERROR.CODE,
@@ -101,7 +103,9 @@ export const finalizePaypalOrder = async ({
           userId: order.userId.toString(),
         });
       } catch (lockErr) {
-        logger.warn(`Lock finalize skipped for order ${order.orderId}: ${lockErr.message}`);
+        logger.warn(
+          `Lock finalize skipped for order ${order.orderId}: ${lockErr.message}`
+        );
       }
     }
 
