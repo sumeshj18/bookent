@@ -43,6 +43,7 @@ import { validateWalletCoupon } from "./helper/validateWalletCoupon.helper.js";
 import { reserveSeatOrFail } from "./helper/reserveSeat.helper.js";
 import { processWalletPayment } from "./helper/processWalletPayment.helper.js";
 import { finalizeWalletOrder } from "./helper/finalizeWalletOrder.helper.js";
+import { finalizePaypalOrder } from "./paypal/webhook.service.js";
 import logger from "../../../config/logger.js";
 dotenv.config();
 
@@ -183,13 +184,27 @@ export const paypalCaptureOrder = async (
   await extendExpiry(lockKey, LOCK_EXTEND_TTL);
   await extendExpiry(lockMetaKey, LOCK_EXTEND_TTL + LOCKMETA_EXTEND_TTL);
 
+  const existingOrder = await getOrderForPaypal(orderID);
+  if (!existingOrder) {
+    throw new AppError(
+      STATUS_CODE.NOTFOUND,
+      ERRORS.ORDER_NOTFOUND_FOR_PAYPAL_ID.CODE,
+      ERRORS.ORDER_NOTFOUND_FOR_PAYPAL_ID.MSG
+    );
+  }
+
+  if (existingOrder.status === ORDER_STATUS.CONFIRMED) {
+    return existingOrder;
+  }
+
   const collect = buildPaypalOrderCapturePayload(orderID);
 
   try {
     const { result } = await ordersController.captureOrder(collect);
+    const capture = result?.purchaseUnits?.[0]?.payments?.captures?.[0];
 
-    if (result?.status !== "COMPLETED") {
-      await updateOrderStatus(orderID, ORDER_STATUS.ABANDONED);
+    if (result?.status !== "COMPLETED" || capture?.status !== "COMPLETED") {
+      await updateOrderStatus(existingOrder._id, ORDER_STATUS.ABANDONED);
 
       throw new AppError(
         STATUS_CODE.SERVER_ERROR,
@@ -198,29 +213,25 @@ export const paypalCaptureOrder = async (
       );
     }
 
-    const order = await getOrderForPaypal(result.id);
-
-    const session = await mongoose.startSession();
-
-    try {
-      await session.withTransaction(async () => {
-        if (couponCode) {
-          const coupon = await getCoupon(couponCode, session);
-          await updateCoupon(coupon._id, session);
-          await updateCouponUsage(coupon._id, userId, session);
-        }
-      });
-    } finally {
-      session.endSession();
-    }
+    const order = await finalizePaypalOrder({
+      paypalOrderId: result.id,
+      capture,
+      couponCode,
+    });
 
     return order;
   } catch (error) {
-    await updateOrderStatus(orderID, ORDER_STATUS.ABANDONED);
+    if (existingOrder.status === ORDER_STATUS.PENDING_PAYPAL_ORDER) {
+      await updateOrderStatus(existingOrder._id, ORDER_STATUS.ABANDONED);
+    }
     throw new AppError(
-      error.response?.status || STATUS_CODE.SERVER_ERROR,
-      error.response?.data?.name || ERRORS.PAYPAL_ORDER_CAPTURE_ERROR.CODE,
-      error.response?.data?.message || ERRORS.PAYPAL_ORDER_CAPTURE_ERROR.MSG
+      error?.status || error.response?.status || STATUS_CODE.SERVER_ERROR,
+      error?.code ||
+        error.response?.data?.name ||
+        ERRORS.PAYPAL_ORDER_CAPTURE_ERROR.CODE,
+      error?.message ||
+        error.response?.data?.message ||
+        ERRORS.PAYPAL_ORDER_CAPTURE_ERROR.MSG
     );
   }
 };
