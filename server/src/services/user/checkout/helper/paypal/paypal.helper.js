@@ -97,6 +97,7 @@ export const buildPaypalOrderPayload = (lockId, event, section, breakdown) => {
 export const buildPaypalOrderCapturePayload = (orderID) => {
   return {
     id: orderID,
+    paypalRequestId: `capture-${orderID}`,
     prefer: "return=representation",
   };
 };

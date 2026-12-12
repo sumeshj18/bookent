@@ -8,6 +8,17 @@ import {
 } from "../../../../../utility/constants/constants.js";
 
 export const buildTransactionPayload = (order, capture, event) => {
+  const currency =
+    capture.amount?.currency_code ||
+    capture.amount?.currencyCode ||
+    CURRENCY_CODE.USD;
+
+  const breakdown =
+    capture.seller_receivable_breakdown || capture.sellerReceivableBreakdown;
+
+  const feeObj = breakdown?.paypal_fee || breakdown?.paypalFee;
+  const netObj = breakdown?.net_amount || breakdown?.netAmount;
+
   return {
     order_id: order._id,
     paymentMethod: PAYMENT_METHOD.PAYPAL,
@@ -18,7 +29,7 @@ export const buildTransactionPayload = (order, capture, event) => {
 
     amount: {
       value: Number(capture.amount.value),
-      currency: capture.amount.currency_code,
+      currency,
     },
 
     transaction_fees: {
@@ -26,8 +37,7 @@ export const buildTransactionPayload = (order, capture, event) => {
         capture.seller_receivable_breakdown?.paypal_fee?.value || 0
       ),
       currency:
-        capture.seller_receivable_breakdown?.paypal_fee?.currency_code ||
-        CURRENCY_CODE.USD,
+        feeObj?.currency_code || feeObj?.currencyCode || CURRENCY_CODE.USD,
     },
 
     net_amount: {
@@ -35,9 +45,7 @@ export const buildTransactionPayload = (order, capture, event) => {
         capture.seller_receivable_breakdown?.net_amount?.value ||
           capture.amount.value
       ),
-      currency:
-        capture.seller_receivable_breakdown?.net_amount?.currency_code ||
-        capture.amount.currency_code,
+      currency: netObj?.currency_code || netObj?.currencyCode || currency,
     },
 
     wallet_id: null,
@@ -50,9 +58,13 @@ export const buildTransactionPayload = (order, capture, event) => {
     receiver_id: null,
 
     processor_response: capture,
-    metadata: {
-      paypal_event_id: event.id,
-      paypal_event_type: event.event_type,
-    },
+    metadata: event
+      ? {
+          paypal_event_id: event.id,
+          paypal_event_type: event.event_type,
+        }
+      : {
+          source: "capture_api",
+        },
   };
 };
